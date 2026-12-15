@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceForge · 一键 TTS 训练与极速克隆工坊</title>
+  <link rel="stylesheet" href="/css/studio.css?v=20261213e" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- FIXED SIDEBAR NAVIGATION & HARDWARE DOCK -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">VoiceForge Studio</div>
+          <div class="brand-sub">GPT-SoVITS × IndexTTS-2.5</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="train" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span class="nav-tab-text">
+            <span class="nav-tab-title">一键训练 (SRT 全自动)</span>
+            <span class="nav-tab-desc">原声直出字幕并自动开练</span>
+          </span>
+        </button>
+
+        <button class="nav-tab" data-tab="merge" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/>
+            <circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>
+          </svg>
+          <span class="nav-tab-text">
+            <span class="nav-tab-title">多条语音整理</span>
+            <span class="nav-tab-desc">去静音 · 平衡响度合一条</span>
+          </span>
+        </button>
+
+        <button class="nav-tab" data-tab="clone" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 9v6"/><path d="M22 12h-2"/>
+          </svg>
+          <span class="nav-tab-text">
+            <span class="nav-tab-title">一句话极速克隆</span>
+            <span class="nav-tab-desc">3~10秒免训练 · 情绪可控</span>
+          </span>
+        </button>
+
+        <button class="nav-tab" data-tab="studio" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span class="nav-tab-text">
+            <span class="nav-tab-title">角色音色库与配音台</span>
+            <span class="nav-tab-desc">试听 · 参考音频 · 情绪分类</span>
+          </span>
+        </button>
+
+        <button class="nav-tab" data-tab="system" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span class="nav-tab-text">
+            <span class="nav-tab-title">环境体检与引擎中心</span>
+            <span class="nav-tab-desc">离线权重检查 · 显存调度</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="status-dock">
+        <div class="dock-label">硬件与推理调度</div>
+        <span id="gpu-badge" class="pill pill-neutral"><span class="status-dot"></span>正在探测显卡...</span>
+        <span id="engine-badge" class="pill pill-neutral"><span class="status-dot"></span>引擎: 待机</span>
+        <button id="btn-unload-vram" type="button" class="btn btn-ghost btn-sm" title="卸载推理引擎并释放显存">释放显存</button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-wrap">
+      <div id="global-alert" class="alert-banner hidden"></div>
+
+      <main class="main-content">
+        <!-- TAB 1: ONE-CLICK TRAIN -->
+        <section id="tab-train" class="tab-panel active">
+          <div class="guide-strip">
+            <div class="guide-chip">
+              <span class="guide-num">1</span>
+              <div>
+                <div class="guide-title">丢入角色原声</div>
+                <div class="guide-sub">支持视频提取与多条音频自动合并</div>
+              </div>
+            </div>
+            <div class="guide-chip">
+              <span class="guide-num">2</span>
+              <div>
+                <div class="guide-title">离线生成精准 SRT</div>
+                <div class="guide-sub">FunASR / Whisper + 静音谷拆轴</div>
+              </div>
+            </div>
+            <div class="guide-chip">
+              <span class="guide-num">3</span>
+              <div>
+                <div class="guide-title">自动全流程开练</div>
+                <div class="guide-sub">自动配置显存安全批次跑完 1abc + S2/S1</div>
+              </div>
+            </div>
+            <div class="guide-chip">
+              <span class="guide-num">4</span>
+              <div>
+                <div class="guide-title">入库与情绪归档</div>
+                <div class="guide-sub">自动挑参考音频、同步 GAG 与情绪标签</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-head">
+                <h2>1. 放入角色原声，自动出字幕并开练</h2>
+                <span class="tag">零路径复制粘贴</span>
+              </div>
+
+              <form id="train-form" class="stack">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="tr-speaker">角色名称</label>
+                    <input id="tr-speaker" type="text" placeholder="例如：示例角色 / 旁白" required />
+                  </div>
+                  <div class="field">
+                    <label for="tr-version">训练底模架构</label>
+                    <select id="tr-version">
+                      <option value="v2Pro" selected>v2Pro (推荐 · 音色还原与显存均衡)</option>
+                      <option value="v2ProPlus">v2ProPlus (更高上限 · 推荐 12G+ 显存)</option>
+                      <option value="v2">v2 (经典兼容版)</option>
+                      <option value="v4">v4 (实验版)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="tr-lang">主要语言</label>
+                    <select id="tr-lang">
+                      <option value="zh" selected>中文 (内置离线 FunASR，极速精准)</option>
+                      <option value="ja">日语 (内置离线 Faster-Whisper)</option>
+                      <option value="en">英语 (内置离线 Faster-Whisper)</option>
+                      <option value="yue">粤语 (内置离线 Faster-Whisper)</option>
+                      <option value="auto">自动混合语种识别 (内置离线)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="tr-asr-engine">字幕识别引擎</label>
+                    <select id="tr-asr-engine">
+                      <option value="auto" selected>自动选择 (中文走 FunASR / 外语走 Whisper)</option>
+                      <option value="funasr">强制 FunASR (纯离线中文)</option>
+                      <option value="faster_whisper">Faster-Whisper (内置离线多语种)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="dropzone" id="tr-media-drop">
+                  <input id="tr-media-file" type="file" multiple accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.ogg,.mp4,.mkv,.mov" />
+                  <div class="drop-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                  </div>
+                  <div class="drop-title" id="tr-media-label">拖拽或点击选择角色原音频 / 视频（支持多选，自动整理合并）</div>
+                  <div class="drop-sub">支持 wav / mp3 / flac / m4a / mp4 / mkv；选 2 条以上会自动去首尾静音并平衡音量后合并</div>
+                </div>
+
+                <div id="tr-handoff-banner" class="handoff-banner hidden">
+                  <span id="tr-handoff-text"></span>
+                  <button id="btn-tr-clear-handoff" type="button" class="btn btn-ghost btn-sm">清除并重选</button>
+                </div>
+
+                <div class="dropzone dropzone-compact" id="tr-srt-drop">
+                  <input id="tr-srt-file" type="file" accept=".srt" />
+                  <div class="drop-title" id="tr-srt-label">可选：已有 .srt 字幕文件（不传则自动 AI 生成）</div>
+                </div>
+
+                <div class="field">
+                  <div class="field-label-row">
+                    <label for="tr-hotwords">专有名词 / 识别热词（可选）</label>
+                    <button id="btn-tr-add-speaker-hw" type="button" class="btn btn-ghost btn-sm">+ 加入当前角色名</button>
+                  </div>
+                  <textarea id="tr-hotwords" rows="2" placeholder="逗号或换行分隔，例如：星璃、青岚学院、星海湾、封印、铭石；顽固错词可写强制映射如 星者=>星主"></textarea>
+                </div>
+
+                <div class="toggles-grid">
+                  <label class="switch-card">
+                    <input id="tr-uvr5" type="checkbox" />
+                    <div>
+                      <div class="switch-title">开启 UVR5 自动分离伴奏</div>
+                      <div class="switch-desc">若音频含背景音乐/混响请勾选；纯干声可关闭省时</div>
+                    </div>
+                  </label>
+
+                  <label class="switch-card">
+                    <input id="tr-pause-srt" type="checkbox" />
+                    <div>
+                      <div class="switch-title">生成 SRT 后暂停让我看一眼</div>
+                      <div class="switch-desc">可在本机校对字幕再继续。暂停期间仍占用训练名额，暂不可推理。</div>
+                    </div>
+                  </label>
+
+                  <label class="switch-card">
+                    <input id="tr-sync-gag" type="checkbox" checked />
+                    <div>
+                      <div class="switch-title">训完自动同步 GAG 预设</div>
+                      <div class="switch-desc">自动挑选最佳参考音频并写入 GAG_config.json</div>
+                    </div>
+                  </label>
+
+                  <label class="switch-card">
+                    <input id="tr-opt-srt" type="checkbox" checked />
+                    <div>
+                      <div class="switch-title">智能合并短句与静音谷拆长句</div>
+                      <div class="switch-desc">防止过短/过长片段导致特征提取失败或爆显存</div>
+                    </div>
+                  </label>
+
+                  <label class="switch-card">
+                    <input id="tr-use-fn-srt" type="checkbox" />
+                    <div>
+                      <div class="switch-title">多条合并时用文件名当台词字幕</div>
+                      <div class="switch-desc">适合游戏解包语音（文件名即台词，直接生成 SRT 跳过识别）</div>
+                    </div>
+                  </label>
+
+                  <label class="switch-card">
+                    <input id="tr-auto-emotion" type="checkbox" checked />
+                    <div>
+                      <div class="switch-title">训完自动 AI 分析切片情绪</div>
+                      <div class="switch-desc">自动把切片分为开心/悲伤/愤怒/中立，配音台一键挑选</div>
+                    </div>
+                  </label>
+                </div>
+
+                <details class="advanced-box">
+                  <summary>高级训练参数（已按你的显卡显存自动填入安全推荐值）</summary>
+                  <div class="form-row mt-12">
+                    <div class="field">
+                      <label for="tr-s2-epochs">SoVITS 轮数 (Epochs)</label>
+                      <input id="tr-s2-epochs" type="number" min="1" max="30" value="8" />
+                    </div>
+                    <div class="field">
+                      <label for="tr-s1-epochs">GPT 轮数 (Epochs)</label>
+                      <input id="tr-s1-epochs" type="number" min="1" max="40" value="15" />
+                    </div>
+                    <div class="field">
+                      <label for="tr-bs-s2">SoVITS Batch Size</label>
+                      <input id="tr-bs-s2" type="number" min="1" max="32" value="8" />
+                    </div>
+                    <div class="field">
+                      <label for="tr-bs-s1">GPT Batch Size</label>
+                      <input id="tr-bs-s1" type="number" min="1" max="32" value="8" />
+                    </div>
+                  </div>
+                  <div class="form-row mt-12">
+                    <div class="field">
+                      <label for="tr-uvr5-vocal">UVR5 人声模型</label>
+                      <select id="tr-uvr5-vocal">
+                        <option value="model_bs_roformer_ep_317_sdr_12.9755" selected>BS-RoFormer (高质量，缺失配置自动切 HP5)</option>
+                        <option value="HP5_only_main_vocal">HP5 仅保留主人声</option>
+                        <option value="HP2_all_vocals">HP2 保留全部人声</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="tr-uvr5-dereverb">UVR5 去混响/回声</label>
+                      <select id="tr-uvr5-dereverb">
+                        <option value="" selected>不去混响（推荐默认）</option>
+                        <option value="VR-DeEchoDeReverb">VR-DeEchoDeReverb</option>
+                        <option value="VR-DeEchoAggressive">VR-DeEchoAggressive</option>
+                        <option value="onnx_dereverb_By_FoxJoy">MDX-Net Dereverb</option>
+                      </select>
+                    </div>
+                  </div>
+                </details>
+
+                <div class="actions-row">
+                  <button id="btn-start-train" type="submit" class="btn btn-primary btn-lg">开始一键训练</button>
+                  <button id="btn-cancel-train" type="button" class="btn btn-danger hidden">中止当前任务</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>2. 全自动流水线进度与实时终端</h2>
+                <span id="tr-job-badge" class="pill pill-neutral">等待提交任务</span>
+              </div>
+
+              <div class="progress-wrap">
+                <div class="progress-bar"><div id="tr-progress-fill" class="progress-fill" style="width: 0%"></div></div>
+                <div class="progress-meta">
+                  <span id="tr-stage-text">尚未开始</span>
+                  <span id="tr-progress-pct">0%</span>
+                </div>
+              </div>
+
+              <div id="tr-stepper" class="stepper">
+                <span class="step" data-stage="extracting">提取音频</span>
+                <span class="step" data-stage="uvr5">UVR5分离</span>
+                <span class="step" data-stage="asr">自动SRT</span>
+                <span class="step" data-stage="slicing">按轴切分</span>
+                <span class="step" data-stage="prep_1abc">特征&amp;声纹</span>
+                <span class="step" data-stage="train_sovits">SoVITS训练</span>
+                <span class="step" data-stage="train_gpt">GPT训练</span>
+                <span class="step" data-stage="completed">入库可用</span>
+              </div>
+
+              <div id="tr-complete-card" class="complete-box hidden">
+                <div class="complete-title">训练已完成并自动入库！</div>
+                <div id="tr-complete-meta" class="complete-meta"></div>
+                <div class="wave-box mt-8 hidden" id="tr-ref-wave-wrap">
+                  <canvas id="tr-ref-wave" class="wave-canvas"></canvas>
+                </div>
+                <audio id="tr-ref-audio" controls class="audio-full mt-8"></audio>
+                <div class="actions-row mt-8">
+                  <button id="btn-go-dubbing" type="button" class="btn btn-primary btn-sm">去配音台试听合成</button>
+                </div>
+              </div>
+
+              <div class="terminal-wrap">
+                <div class="terminal-head">
+                  <span>运行日志</span>
+                  <div class="actions-row">
+                    <button id="btn-tr-copy-logs" type="button" class="btn btn-ghost btn-sm">复制日志</button>
+                    <select id="tr-history-select" class="select-sm"></select>
+                  </div>
+                </div>
+                <pre id="tr-logs" class="terminal"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE SRT REVIEW PANEL -->
+          <div id="srt-review-card" class="card mt-16 hidden">
+            <div class="card-head">
+              <div>
+                <h2>SRT 字幕交互微调台</h2>
+                <p class="muted">检查无误或修改错别字与起止时间后，点击「保存并继续一键训练」，系统将严格按此时间轴切分并开练。</p>
+              </div>
+              <div class="actions-row">
+                <button id="btn-save-srt" type="button" class="btn btn-ghost">仅保存字幕</button>
+                <button id="btn-continue-srt" type="button" class="btn btn-primary">保存并继续一键训练</button>
+              </div>
+            </div>
+            <div id="srt-audition-bar" class="srt-audition-bar">
+              <span id="srt-playing-label" class="muted">点击任意行「试听」可播放对应区间原声（修改起止秒数后即时生效）</span>
+              <audio id="srt-preview-audio" controls class="srt-preview-audio"></audio>
+            </div>
+            <div class="srt-tools-bar">
+              <div class="srt-tools-group srt-tools-hotwords">
+                <input id="srt-hotwords-input" type="text" placeholder="热词纠错：星璃、青岚学院、封印、铭石、星者=>星主" />
+                <button id="btn-srt-apply-hotwords" type="button" class="btn btn-ghost btn-sm">应用热词纠错</button>
+              </div>
+              <div class="srt-tools-group srt-tools-replace">
+                <input id="srt-find-input" type="text" placeholder="查找错词" />
+                <input id="srt-replace-input" type="text" placeholder="替换为" />
+                <button id="btn-srt-replace-all" type="button" class="btn btn-ghost btn-sm">全部替换</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="srt-table">
+                <thead>
+                  <tr>
+                    <th style="width:52px">#</th>
+                    <th style="width:74px">试听</th>
+                    <th style="width:110px">开始 (秒)</th>
+                    <th style="width:110px">结束 (秒)</th>
+                    <th style="width:74px">时长</th>
+                    <th>对白文本（将直接用于训练标注）</th>
+                    <th style="width:140px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="srt-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MULTI-CLIP CONSOLIDATOR -->
+        <section id="tab-merge" class="tab-panel">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-head">
+                <h2>多条零碎语音自动整理合一条</h2>
+                <span class="tag">去静音 · 平衡音量 · 自动对齐SRT</span>
+              </div>
+
+              <form id="merge-form" class="stack">
+                <div class="dropzone" id="mg-files-drop">
+                  <input id="mg-files-input" type="file" multiple accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.ogg,.aac,.mp4,.mkv" />
+                  <div class="drop-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                  </div>
+                  <div class="drop-title" id="mg-files-label">拖拽或点击多选语音片段（可分多次追加加入队列）</div>
+                  <div class="drop-sub">自动过滤空白音与极短杂音，统一转码为 32kHz 单声道并消除接缝爆音</div>
+                </div>
+
+                <div class="actions-row">
+                  <label class="btn btn-ghost btn-sm" style="position:relative;overflow:hidden;">
+                    导入整个文件夹
+                    <input id="mg-folder-input" type="file" webkitdirectory multiple style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+                  </label>
+                  <button id="btn-mg-sort" type="button" class="btn btn-ghost btn-sm">按文件名自然排序</button>
+                  <button id="btn-mg-clear" type="button" class="btn btn-danger btn-sm">清空列表</button>
+                  <span id="mg-queue-size" class="muted num" style="margin-left:auto;">0.00 MB</span>
+                  <span id="mg-queue-count" class="pill pill-neutral num">已选 0 条</span>
+                </div>
+
+                <div id="mg-file-list" class="file-queue">
+                  <div class="muted" style="padding:10px;text-align:center;">队列为空，请从上方选入或拖入多条语音</div>
+                </div>
+
+                <div class="toggles-grid">
+                  <label class="switch-card">
+                    <input id="mg-trim" type="checkbox" checked />
+                    <div>
+                      <div class="switch-title">自动裁切首尾冗余静音</div>
+                      <div class="switch-desc">只保留人声与自然呼吸余量，剔除空白废片</div>
+                    </div>
+                  </label>
+
+                  <label class="switch-card">
+                    <input id="mg-norm" type="checkbox" checked />
+                    <div>
+                      <div class="switch-title">自动平衡各条响度大小</div>
+                      <div class="switch-desc">拉平忽大忽小的声音并限制峰值防爆音</div>
+                    </div>
+                  </label>
+
+                  <label class="switch-card">
+                    <input id="mg-fn-srt" type="checkbox" />
+                    <div>
+                      <div class="switch-title">用文件名直接当台词字幕</div>
+                      <div class="switch-desc">游戏解包音频文件名即台词时勾选，导出精准 SRT</div>
+                    </div>
+                  </label>
+
+                  <label class="switch-card">
+                    <input id="mg-natural-sort" type="checkbox" checked />
+                    <div>
+                      <div class="switch-title">合并前按自然序号重排</div>
+                      <div class="switch-desc">确保 vo_2 排在 vo_10 前面</div>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="mg-out-name">输出名称</label>
+                    <input id="mg-out-name" type="text" value="整理合并音频" />
+                  </div>
+                  <div class="field">
+                    <label for="mg-gap">句间静音间隔 (秒)</label>
+                    <input id="mg-gap" type="number" step="0.05" min="0" max="5" value="0.5" />
+                  </div>
+                  <div class="field">
+                    <label for="mg-min-sec">最短保留 (秒)</label>
+                    <input id="mg-min-sec" type="number" step="0.05" min="0.05" max="5" value="0.35" />
+                  </div>
+                  <div class="field">
+                    <label for="mg-thresh">静音阈值 (dB)</label>
+                    <input id="mg-thresh" type="number" step="2" min="-60" max="-15" value="-40" />
+                  </div>
+                </div>
+
+                <button id="btn-mg-run" type="submit" class="btn btn-primary btn-lg">一键整理并合并为一条 WAV</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>合并成果试听与一键流转</h2>
+                <select id="mg-history-select" class="select-sm"></select>
+              </div>
+
+              <div id="mg-empty-box" class="result-placeholder">
+                左侧加入多条语音并点击合并后，这里会生成干净的标准 32kHz 成品音频与每条语音处理明细，可一键送去训练或克隆。
+              </div>
+
+              <div id="mg-result-box" class="hidden stack">
+                <div class="metric-row">
+                  <span id="mg-stat-dur" class="pill pill-ok num">总时长 0s</span>
+                  <span id="mg-stat-inc" class="pill pill-ok num">收录 0 条</span>
+                  <span id="mg-stat-skip" class="pill pill-neutral num">过滤 0 条</span>
+                </div>
+
+                <div class="wave-box">
+                  <canvas id="mg-out-wave" class="wave-canvas"></canvas>
+                </div>
+                <audio id="mg-audio-player" controls class="audio-full"></audio>
+
+                <div class="actions-row">
+                  <a id="mg-dl-wav" class="btn btn-ghost btn-sm" download>下载合并 WAV</a>
+                  <a id="mg-dl-srt" class="btn btn-ghost btn-sm" download>下载时间轴 SRT</a>
+                  <button id="btn-mg-to-train" type="button" class="btn btn-primary btn-sm">直接送去一键训练</button>
+                  <button id="btn-mg-to-clone" type="button" class="btn btn-ghost btn-sm">送去一句话克隆</button>
+                </div>
+
+                <div class="table-scroll" style="max-height:340px;">
+                  <table class="srt-table">
+                    <thead>
+                      <tr>
+                        <th style="width:42px">#</th>
+                        <th>源文件名</th>
+                        <th style="width:115px">时间区间</th>
+                        <th style="width:64px">有效</th>
+                        <th style="width:84px">状态</th>
+                      </tr>
+                    </thead>
+                    <tbody id="mg-seg-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: ZERO-SHOT CLONE -->
+        <section id="tab-clone" class="tab-panel">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-head">
+                <h2>一句话极速克隆（3~10 秒免训练）</h2>
+                <span class="tag">即放即用</span>
+              </div>
+
+              <form id="clone-form" class="stack">
+                <div class="engine-selector">
+                  <label class="engine-card">
+                    <input type="radio" name="clone-engine" value="gsv_v2pro" checked />
+                    <div>
+                      <div class="engine-title">GPT-SoVITS v2Pro 底模零样本</div>
+                      <div class="engine-desc">内置即用，3~10s 干声直接零样本克隆</div>
+                    </div>
+                  </label>
+                  <label class="engine-card">
+                    <input type="radio" name="clone-engine" value="gsv_v2proplus" />
+                    <div>
+                      <div class="engine-title">GPT-SoVITS v2ProPlus 底模</div>
+                      <div class="engine-desc">更高音质保真度与自然度表现</div>
+                    </div>
+                  </label>
+                  <label class="engine-card">
+                    <input type="radio" name="clone-engine" value="indextts2" />
+                    <div>
+                      <div class="engine-title">IndexTTS-2.5（情绪可控推荐）</div>
+                      <div id="clone-idx-status" class="engine-desc">支持独立情绪音频 / 8维滑块 / 文本情绪</div>
+                    </div>
+                  </label>
+                </div>
+
+                <div id="idx-not-installed-tip" class="notice-warn hidden">
+                  <span>未检测到内置 IndexTTS-2.5 权重目录（engines/indextts2/repo/checkpoints）。</span>
+                </div>
+
+                <div class="dropzone" id="cl-ref-drop">
+                  <input id="cl-ref-file" type="file" accept="audio/*,.wav,.mp3,.flac,.m4a" />
+                  <div class="drop-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    </svg>
+                  </div>
+                  <div class="drop-title" id="cl-ref-label">拖入或点击选择 3~10 秒干净角色原声片段</div>
+                  <div class="drop-sub">一句话即可，尽量无伴奏和多人重叠</div>
+                </div>
+
+                <div id="cl-ref-preview-wrap" class="hidden stack">
+                  <div class="metric-row">
+                    <span id="cl-ref-dur-pill" class="pill pill-neutral num">时长检测中...</span>
+                  </div>
+                  <div class="wave-box">
+                    <canvas id="cl-ref-wave" class="wave-canvas"></canvas>
+                  </div>
+                  <audio id="cl-ref-preview" controls class="audio-full"></audio>
+                </div>
+
+                <div id="cl-prompt-box" class="stack">
+                  <div class="form-row">
+                    <div class="field" style="flex:2">
+                      <label for="cl-prompt-text">参考音频说的台词（留空将自动调用 ASR 识别）</label>
+                      <input id="cl-prompt-text" type="text" placeholder="点击下方按钮自动识别，或手动输入参考原话..." />
+                    </div>
+                    <div class="field">
+                      <label for="cl-prompt-lang">原声语种</label>
+                      <select id="cl-prompt-lang">
+                        <option value="zh" selected>中文</option>
+                        <option value="ja">日语</option>
+                        <option value="en">英语</option>
+                        <option value="yue">粤语</option>
+                        <option value="auto">自动</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <button id="btn-auto-asr-ref" type="button" class="btn btn-ghost btn-sm">自动识别参考音频台词</button>
+                  </div>
+                </div>
+
+                <!-- IndexTTS-2.5 4-mode emotion controls -->
+                <div id="cl-indextts-emo-box" class="emo-panel hidden">
+                  <div class="field">
+                    <label>IndexTTS-2.5 情绪表演控制模式</label>
+                    <div class="emo-mode-tabs">
+                      <button type="button" class="emo-tab active" data-emo="same">跟随音色原声</button>
+                      <button type="button" class="emo-tab" data-emo="audio">独立情绪参考音频</button>
+                      <button type="button" class="emo-tab" data-emo="vector">8维情绪向量滑块</button>
+                      <button type="button" class="emo-tab" data-emo="text">文本描述驱动情绪</button>
+                    </div>
+                  </div>
+
+                  <div class="field mt-8">
+                    <label for="cl-emo-alpha">情绪表现强度 (emo_alpha): <span id="cl-emo-alpha-val">0.80</span></label>
+                    <input id="cl-emo-alpha" type="range" min="0" max="1" step="0.05" value="0.8" />
+                  </div>
+
+                  <div id="emo-sub-audio" class="mt-8 hidden">
+                    <div class="dropzone dropzone-compact" id="cl-emo-drop">
+                      <input id="cl-emo-file" type="file" accept="audio/*,.wav,.mp3,.flac" />
+                      <div class="drop-title" id="cl-emo-label">拖入另一段负责提供哭腔/怒气/开心情绪的音频</div>
+                    </div>
+                  </div>
+
+                  <div id="emo-sub-vector" class="mt-8 hidden">
+                    <div class="preset-chips">
+                      <button type="button" class="preset-chip" data-preset="0.85,0,0,0,0,0,0.1,0.1">开心雀跃</button>
+                      <button type="button" class="preset-chip" data-preset="0.35,0,0,0,0,0,0,0.65">温柔治愈</button>
+                      <button type="button" class="preset-chip" data-preset="0,0,0.85,0,0,0.35,0,0">委屈哽咽</button>
+                      <button type="button" class="preset-chip" data-preset="0,0.9,0,0,0.15,0,0.1,0">生气怒吼</button>
+                      <button type="button" class="preset-chip" data-preset="0,0,0,0.2,0,0,0.9,0">惊讶震惊</button>
+                      <button type="button" class="preset-chip" data-preset="0,0,0,0,0,0,0,0.9">平静旁白</button>
+                      <button type="button" class="preset-chip" data-preset="0,0,0,0,0,0,0,0">一键归零</button>
+                    </div>
+                    <div class="sliders-8">
+                      <label>开心 <input type="range" class="emo-vec" data-idx="0" min="0" max="1" step="0.05" value="0" /><span>0</span></label>
+                      <label>愤怒 <input type="range" class="emo-vec" data-idx="1" min="0" max="1" step="0.05" value="0" /><span>0</span></label>
+                      <label>悲伤 <input type="range" class="emo-vec" data-idx="2" min="0" max="1" step="0.05" value="0" /><span>0</span></label>
+                      <label>恐惧 <input type="range" class="emo-vec" data-idx="3" min="0" max="1" step="0.05" value="0" /><span>0</span></label>
+                      <label>厌恶 <input type="range" class="emo-vec" data-idx="4" min="0" max="1" step="0.05" value="0" /><span>0</span></label>
+                      <label>忧郁 <input type="range" class="emo-vec" data-idx="5" min="0" max="1" step="0.05" value="0" /><span>0</span></label>
+                      <label>惊讶 <input type="range" class="emo-vec" data-idx="6" min="0" max="1" step="0.05" value="0" /><span>0</span></label>
+                      <label>平静 <input type="range" class="emo-vec" data-idx="7" min="0" max="1" step="0.05" value="0.2" /><span>0.2</span></label>
+                    </div>
+                  </div>
+
+                  <div id="emo-sub-text" class="mt-8 hidden">
+                    <div class="field">
+                      <label for="cl-emo-text">情绪描述文本（留空则自动分析下方台词语气）</label>
+                      <input id="cl-emo-text" type="text" placeholder="例如：语气委屈又强忍着泪水" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="voice-card-top">
+                    <label for="cl-target-text">要合成的新台词</label>
+                    <span class="kbd-hint">快捷键：Ctrl + Enter 生成</span>
+                  </div>
+                  <textarea id="cl-target-text" rows="4" placeholder="输入想让角色说的新台词..." required></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="cl-target-lang">目标语种</label>
+                    <select id="cl-target-lang">
+                      <option value="zh" selected>中文</option>
+                      <option value="ja">日语</option>
+                      <option value="en">英语</option>
+                      <option value="yue">粤语</option>
+                      <option value="auto">混合/自动</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="cl-speed">语速: <span id="cl-speed-val">1.00</span></label>
+                    <input id="cl-speed" type="range" min="0.6" max="1.5" step="0.05" value="1.0" />
+                  </div>
+                </div>
+
+                <button id="btn-run-clone" type="submit" class="btn btn-primary btn-lg">立即克隆生成配音</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>克隆结果试听与导出</h2>
+                <span id="cl-status-tag" class="pill pill-neutral">待生成</span>
+              </div>
+              <div class="result-placeholder" id="cl-empty-box">
+                提交左侧参考音频与台词后，生成的角色语音会在此直接绘制波形并播放下载。
+              </div>
+              <div id="cl-result-box" class="hidden stack">
+                <div class="metric-row">
+                  <span id="cl-elapsed-pill" class="pill pill-ok num">耗时 --</span>
+                </div>
+                <div class="wave-box">
+                  <canvas id="cl-out-wave" class="wave-canvas"></canvas>
+                </div>
+                <audio id="cl-out-audio" controls class="audio-full"></audio>
+                <div class="actions-row">
+                  <a id="cl-download-link" class="btn btn-primary" download="zero_shot_voice.wav">下载 WAV 音频</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: VOICE LIBRARY & STUDIO -->
+        <section id="tab-studio" class="tab-panel">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>角色音色库</h2>
+                  <span id="st-voice-count" class="muted">共 0 个角色</span>
+                </div>
+                <div class="actions-row">
+                  <button id="btn-scan-voices" type="button" class="btn btn-ghost btn-sm">扫描整合包已有模型</button>
+                  <button id="btn-launch-gag" type="button" class="btn btn-ghost btn-sm">启动 GAG_tools</button>
+                </div>
+              </div>
+
+              <div class="voices-toolbar">
+                <input id="st-voice-search" type="search" placeholder="搜索角色名称、架构版本或参考台词..." />
+                <div id="st-voice-filters" class="emo-filter-bar">
+                  <button type="button" class="emo-filter-pill active" data-vfilter="all">全部</button>
+                  <button type="button" class="emo-filter-pill" data-vfilter="has_ref">已配参考</button>
+                  <button type="button" class="emo-filter-pill" data-vfilter="has_emo">含情绪库</button>
+                </div>
+              </div>
+
+              <div id="voices-list" class="voices-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>配音合成与情绪工作台</h2>
+                <span id="st-selected-badge" class="pill pill-neutral">请先在左侧点选角色</span>
+              </div>
+
+              <div class="studio-subtabs" role="tablist">
+                <button type="button" class="studio-subtab active" data-subtab="dubbing">配音合成与导出</button>
+                <button type="button" class="studio-subtab" data-subtab="ref">参考音频与情绪库</button>
+                <button type="button" class="studio-subtab" data-subtab="emotion">AI 情绪分析器</button>
+              </div>
+
+              <!-- SUBTAB A: DUBBING & BATCH -->
+              <div id="st-sub-dubbing" class="stack">
+                <div id="st-ref-mini-bar" class="ref-mini-bar">
+                  <div style="min-width:0;flex:1;">
+                    <div class="actions-row">
+                      <span class="switch-title">当前基准参考</span>
+                      <span id="st-ref-mini-pill" class="pill pill-neutral">未选择</span>
+                    </div>
+                    <div id="st-ref-mini-text" class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">请先在左侧点选角色</div>
+                  </div>
+                  <button id="btn-st-jump-ref" type="button" class="btn btn-ghost btn-sm">更换 / 情绪切换</button>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="st-lang">目标语种</label>
+                    <select id="st-lang">
+                      <option value="auto" selected>跟随音色默认语种</option>
+                      <option value="all_zh">中文</option>
+                      <option value="all_ja">日语</option>
+                      <option value="en">英语</option>
+                      <option value="all_yue">粤语</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="st-split">切句方式</label>
+                    <select id="st-split">
+                      <option value="cut5" selected>按标点切分 (cut5 推荐)</option>
+                      <option value="cut1">凑四句一切 (cut1)</option>
+                      <option value="cut0">不切分 (cut0)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="st-speed">语速: <span id="st-speed-val">1.00</span></label>
+                    <input id="st-speed" type="range" min="0.6" max="1.5" step="0.05" value="1.0" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="voice-card-top">
+                    <label for="st-single-text">单句快速试听台词</label>
+                    <span class="kbd-hint">Ctrl + Enter 试听</span>
+                  </div>
+                  <textarea id="st-single-text" rows="3" placeholder="输入一句台词测试角色音色还原度..."></textarea>
+                </div>
+                <div class="actions-row">
+                  <button id="btn-st-synth" type="button" class="btn btn-primary">生成试听</button>
+                </div>
+
+                <div id="st-out-wave-wrap" class="wave-box hidden">
+                  <canvas id="st-out-wave" class="wave-canvas"></canvas>
+                </div>
+                <audio id="st-out-audio" controls class="audio-full hidden"></audio>
+
+                <hr class="divider" />
+
+                <div class="field">
+                  <label for="st-batch-engine">批量配音引擎</label>
+                  <select id="st-batch-engine">
+                    <option value="gsv" selected>GPT-SoVITS（当前角色权重）</option>
+                    <option value="indextts2">IndexTTS-2.5（仅使用当前角色的参考音频，自动切句）</option>
+                  </select>
+                  <label for="st-batch-text">多行台词批量合成 &amp; 一键打包导出 ZIP（每行一句，附带剪映字幕时间轴）</label>
+                  <textarea id="st-batch-text" rows="5" placeholder="第一句台词&#10;第二句台词&#10;第三句台词..."></textarea>
+                </div>
+                <div class="actions-row">
+                  <button id="btn-st-batch" type="button" class="btn btn-primary">批量合成并下载 ZIP 压缩包</button>
+                </div>
+              </div>
+
+              <!-- SUBTAB B: REFERENCE PICKER & EMOTION GALLERY -->
+              <div id="st-sub-ref" class="stack hidden">
+                <div id="st-ref-panel" class="emo-panel">
+                  <div class="voice-card-top">
+                    <div class="switch-title">当前角色参考音频（决定音色与语气基准）</div>
+                    <span id="st-ref-status" class="pill pill-neutral">未选择角色</span>
+                  </div>
+                  <audio id="st-ref-player" controls class="audio-full hidden mt-8"></audio>
+
+                  <div class="dropzone dropzone-compact mt-8" id="st-ref-drop">
+                    <input id="st-ref-file" type="file" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg" />
+                    <div class="drop-title" id="st-ref-file-label">选择或拖入 3~10 秒参考音频以绑定或更换</div>
+                  </div>
+
+                  <div class="form-row mt-8">
+                    <div class="field" style="flex:2">
+                      <label for="st-ref-text">参考音频说的台词（prompt_text）</label>
+                      <input id="st-ref-text" type="text" placeholder="填入参考音频对应台词，或用下方按钮自动识别/文件名填充..." />
+                    </div>
+                    <div class="field">
+                      <label for="st-ref-lang">参考语种</label>
+                      <select id="st-ref-lang">
+                        <option value="zh" selected>中文</option>
+                        <option value="ja">日语</option>
+                        <option value="en">英语</option>
+                        <option value="yue">粤语</option>
+                        <option value="auto">自动</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="actions-row mt-8">
+                    <button id="btn-st-ref-from-name" type="button" class="btn btn-ghost btn-sm">从文件名填台词</button>
+                    <button id="btn-st-ref-asr" type="button" class="btn btn-ghost btn-sm">自动识别台词</button>
+                    <button id="btn-st-ref-save" type="button" class="btn btn-primary btn-sm">保存参考音频设置</button>
+                  </div>
+
+                  <div id="st-emo-gallery" class="mt-12 hidden">
+                    <hr class="divider" />
+                    <div class="voice-card-top mt-8">
+                      <div class="switch-title">已归档情绪参考库（点情绪快速切换）</div>
+                      <span id="st-emo-count-badge" class="pill pill-neutral">0 条</span>
+                    </div>
+                    <div id="st-emo-filter-bar" class="emo-filter-bar mt-8"></div>
+                    <div id="st-emo-items" class="file-queue mt-8" style="max-height:240px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUBTAB C: EMOTION ANALYZER -->
+              <div id="st-sub-emotion" class="stack hidden">
+                <div id="emo-analyzer-card" class="stack">
+                  <div class="voice-card-top">
+                    <div>
+                      <div class="switch-title">AI 语音情绪识别与筛选器 (FunASR emotion2vec+)</div>
+                      <div class="muted">支持已训任务切片、批量音频文件夹或单条长音频自动切段识别。</div>
+                    </div>
+                    <span id="emo-batch-status" class="pill pill-neutral">待分析</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="emo-job-select">方式 A：直接读取某个已训练任务的处理后原切片</label>
+                    <select id="emo-job-select">
+                      <option value="">（不选任务，改为分析下方上传的音频）</option>
+                    </select>
+                  </div>
+
+                  <div class="dropzone" id="emo-files-drop">
+                    <input id="emo-files-input" type="file" multiple accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.ogg,.mp4,.mkv" />
+                    <div class="drop-title" id="emo-files-label">方式 B：拖入多条音频 / 单个长音频文件（可搭配文件夹按钮）</div>
+                    <div class="drop-sub">单条超过 12 秒的长音频会自动按静音间隔切成 3~9 秒候选片段再识别情绪</div>
+                  </div>
+
+                  <div class="actions-row">
+                    <label class="btn btn-ghost btn-sm" style="position:relative;overflow:hidden;">
+                      导入整个文件夹分析
+                      <input id="emo-folder-input" type="file" webkitdirectory multiple style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+                    </label>
+                    <button id="btn-emo-clear-files" type="button" class="btn btn-ghost btn-sm">清空已选音频</button>
+                    <span id="emo-files-count" class="muted num" style="margin-left:auto;">已选 0 个文件</span>
+                  </div>
+
+                  <div class="toggles-grid">
+                    <label class="switch-card">
+                      <input id="emo-slice-long" type="checkbox" checked />
+                      <div>
+                        <div class="switch-title">长音频自动切段 (3~9s)</div>
+                        <div class="switch-desc">整段录播/配音自动切好再分析</div>
+                      </div>
+                    </label>
+
+                    <label class="switch-card">
+                      <input id="emo-save-voice" type="checkbox" checked />
+                      <div>
+                        <div class="switch-title">自动存入当前角色情绪库</div>
+                        <div class="switch-desc">每种情绪挑质检最高前 3 条写入库</div>
+                      </div>
+                    </label>
+
+                    <label class="switch-card">
+                      <input id="emo-fn-text" type="checkbox" checked />
+                      <div>
+                        <div class="switch-title">用文件名填台词</div>
+                        <div class="switch-desc">音频文件名就是台词时直接带入</div>
+                      </div>
+                    </label>
+
+                    <label class="switch-card">
+                      <input id="emo-auto-asr" type="checkbox" />
+                      <div>
+                        <div class="switch-title">为精选片段自动识别台词</div>
+                        <div class="switch-desc">适合无台词长音频切段 (ASR)</div>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="emo-model-size">识别精度</label>
+                      <select id="emo-model-size">
+                        <option value="large" selected>emotion2vec+ Large (推荐 · 已内置离线)</option>
+                        <option value="base">emotion2vec+ Base (轻量)</option>
+                      </select>
+                    </div>
+                    <div class="field" style="align-self:flex-end">
+                      <button id="btn-emo-run" type="button" class="btn btn-primary btn-lg">开始 AI 情绪分析</button>
+                    </div>
+                  </div>
+
+                  <div id="emo-res-empty" class="result-placeholder">
+                    运行分析后，这里会按情绪列出所有片段及置信度，支持试听、设为当前角色参考，或导出情绪分类 ZIP。
+                  </div>
+
+                  <div id="emo-res-box" class="hidden stack">
+                    <div id="emo-res-filter-bar" class="emo-filter-bar"></div>
+                    <div class="actions-row">
+                      <a id="btn-emo-zip" class="btn btn-ghost btn-sm" download>导出情绪分类 ZIP</a>
+                      <button id="btn-emo-bind-cur" type="button" class="btn btn-primary btn-sm">精选结果写入当前选中角色</button>
+                    </div>
+                    <div class="table-scroll" style="max-height:300px;">
+                      <table class="srt-table">
+                        <thead>
+                          <tr>
+                            <th style="width:72px">情绪</th>
+                            <th style="width:54px">置信</th>
+                            <th>片段 / 台词</th>
+                            <th style="width:134px">操作</th>
+                          </tr>
+                        </thead>
+                        <tbody id="emo-res-tbody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: SYSTEM PREFLIGHT & ENGINES -->
+        <section id="tab-system" class="tab-panel">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-head">
+                <h2>整合包环境体检与路径绑定</h2>
+                <button id="btn-refresh-preflight" type="button" class="btn btn-ghost btn-sm">重新体检</button>
+              </div>
+
+              <div id="sys-health-hero" class="health-hero">
+                <div class="health-hero-top">
+                  <span class="switch-title">离线环境准备度</span>
+                  <span id="sys-hero-count" class="pill pill-neutral num">检测中...</span>
+                </div>
+                <div class="progress-bar">
+                  <div id="sys-hero-bar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="health-chips">
+                  <span id="sys-chip-gpu" class="pill pill-neutral">显卡: 检测中</span>
+                  <span id="sys-chip-vram" class="pill pill-neutral">显存: --</span>
+                  <span id="sys-chip-tier" class="pill pill-neutral">推荐批大小: --</span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field" style="flex:3">
+                  <label for="sys-gsv-root">GPT-SoVITS 整合包根目录</label>
+                  <input id="sys-gsv-root" type="text" placeholder="请选择 GPT-SoVITS 整合包根目录" />
+                </div>
+                <div class="field" style="align-self:flex-end">
+                  <button id="btn-save-gsv-root" type="button" class="btn btn-primary">保存路径</button>
+                </div>
+              </div>
+
+              <div id="sys-checks-list" class="checks-list mt-12"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>内置离线引擎与显存管理</h2>
+                <span id="sys-idx-badge" class="pill pill-neutral">检测中</span>
+              </div>
+              <p class="muted">
+                GPT-SoVITS v2Pro、FunASR emotion2vec+ 情绪识别以及独立便携版 IndexTTS-2.5 均已预置在本地整合包内（<code>engines/indextts2/runtime</code> 与 <code>models/</code>），开箱即用无需在线安装；推理引擎按需自动互斥拉起以节省显存。
+              </p>
+
+              <div class="checks-list mt-12" style="grid-template-columns:1fr;">
+                <div class="check-item">
+                  <div>
+                    <div class="check-title">当前活跃推理引擎状态</div>
+                    <div id="sys-active-engine-text" class="check-detail">待机中（按需自动切换拉起）</div>
+                  </div>
+                  <span id="sys-active-engine-pill" class="pill pill-neutral">待机</span>
+                </div>
+              </div>
+
+              <div class="actions-row mt-16">
+                <button id="btn-sys-unload-vram" type="button" class="btn btn-primary">卸载推理引擎并释放显存</button>
+                <button id="btn-sys-recheck" type="button" class="btn btn-ghost">重新检测内置模型</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/js/api.js?v=20261213e"></script>
+  <script src="/js/waveform.js?v=20261213e"></script>
+  <script src="/js/merge_view.js?v=20261213e"></script>
+  <script src="/js/train_view.js?v=20261213e"></script>
+  <script src="/js/clone_view.js?v=20261213e"></script>
+  <script src="/js/studio_view.js?v=20261213e"></script>
+  <script src="/js/system_view.js?v=20261213e"></script>
+  <script src="/js/app.js?v=20261213e"></script>
+</body>
+</html>

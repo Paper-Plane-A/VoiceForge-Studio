@@ -1,0 +1,27 @@
+# Bundled offline models, third-party engine repos/runtimes, and personal runtime data
+models/
+studio_data/
+engines/indextts2/repo/
+engines/indextts2/runtime/
+engines/indextts2/.venv/
+engines/indextts2/__pycache__/
+engines/indextts2/install_manifest.json
+
+# Internal task notes and caches
+docs/GPT63_ASTRA_TASKS.md
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Logs, archives, and OS artifacts
+*.log
+*.tmp
+*.bak
+*.7z
+*.7z.*
+*.rar
+*.zip
+.DS_Store
+Thumbs.db

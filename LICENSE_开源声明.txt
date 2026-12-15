@@ -1,0 +1,140 @@
+VoiceForge Studio (VoiceForge One-Click TTS Studio)
+==================================================
+
+1. Scope & Own Code License (MIT License)
+-----------------------------------------
+- The vast majority of core training engines, inference models, and portable
+  runtimes bundled in the release archive are the work of upstream open-source
+  authors and teams (listed in Section 2).
+- This project's original code is strictly limited to the VoiceForge Studio
+  WebUI, FastAPI orchestration backend, SRT slicer/review pipeline, VRAM
+  process lifecycle management, and privacy-enforced release scripts, which are
+  released under the MIT License:
+
+Copyright (c) 2026 VoiceForge Studio Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Upstream Projects, Attributions & Applicable Licenses
+--------------------------------------------------------
+All upstream engines, pretrained weights, and tools retain their original
+copyrights and license terms. Users and redistributors must comply with every
+applicable upstream license:
+
+* RVC-Boss/GPT-SoVITS (MIT License)
+  - URL: https://github.com/RVC-Boss/GPT-SoVITS
+  - Role: Core GPT-SoVITS training/inference engine and pretrained models
+
+* 花儿不哭 / 白菜工厂1145号员工 整合包体系与教程
+  - URL: https://www.yuque.com/baicaigongchang1145haoyuangong/ib3g1e/xyyqrfwiu3e2bgyk
+  - Note: Free community portable Windows RTX 50-series base package and
+    workflow reference built on open-source components
+
+* Bilibili IndexTeam / IndexTTS-2 & IndexTTS-2.5
+  - URL: https://github.com/index-tts/index-tts
+  - License: bilibili Model Use License Agreement /《bilibili 模型使用许可协议》
+    (Full English and Chinese texts preserved inside the archive at
+     engines/indextts2/repo/LICENSE and engines/indextts2/repo/LICENSE_ZH.txt;
+     Chinese version governs in case of discrepancy per Clause 9)
+  - Role: Zero-shot one-sentence cloning and emotion-controlled TTS engine
+
+* AliceNavigator / GPT-SoVITS-Api-GUI & GAG_tools (MIT License)
+  - URL: https://github.com/AliceNavigator/GPT-SoVITS-Api-GUI
+  - Role: GAG_tools preset synchronization & inference tool integration
+
+* ModelScope / FunASR & emotion2vec+
+  - URL: https://github.com/modelscope/FunASR
+  - License: Toolkit source code under MIT License; bundled ASR & emotion
+    weights (Paraformer, FSMN-VAD, CT-Punc, emotion2vec_plus_large) under
+    Apache License 2.0
+  - Role: Offline Chinese ASR and speech emotion classification
+
+* SYSTRAN/faster-whisper & OpenAI Whisper large-v3-turbo (MIT License)
+  - URL: https://github.com/SYSTRAN/faster-whisper
+  - Role: Offline multilingual SRT speech recognition
+
+* Ultimate Vocal Remover / UVR5 (MIT License)
+  - URL: https://github.com/Anjok07/ultimatevocalremovergui
+  - Role: Vocal/accompaniment separation and dereverb weights
+    (BS-RoFormer, HP2, HP5, FoxJoy DeEcho)
+
+* Bundled Core Runtimes & Foundation Weights
+  - FFmpeg (GNU LGPL v3+): https://ffmpeg.org
+  - hfl/chinese-roberta-wwm-ext-large (Apache License 2.0)
+  - TencentGameMate/chinese-hubert-base (MIT License)
+  - fastText lid.176.bin (Creative Commons Attribution-ShareAlike 3.0 / CC BY-SA 3.0)
+  - NVIDIA/BigVGAN (MIT License)
+  - Qwen emotion base module (Apache License 2.0)
+
+
+3. Mandatory IndexTTS-2.5 Attribution & Downstream Notices
+----------------------------------------------------------
+In accordance with Clauses 2.2, 3.4, 4.1(a), and 4.2 of the governing Chinese
+bilibili Model Use License Agreement (《bilibili 模型使用许可协议》):
+
+- Mandatory Clause 4.1(a) Statement:
+  "该衍生品对原模型所作的任何改动与原模型原始权利人无关，原始权利人对该衍生品不背书、不担保、不承担责任。"
+  ("Any modifications made to the original model in this Derivative Work are
+   not endorsed, warranted, or guaranteed by the original right-holder of the
+   original model, and the original right-holder disclaims all liability related
+   to this Derivative Work.")
+- Commercial Threshold (Clause 2.2): If you or your Affiliates had > 100 million
+  MAU in the immediately preceding calendar month OR > RMB 1 billion annual
+  revenue in the immediately preceding calendar year, you must obtain a separate
+  written commercial license from bilibili prior to use.
+- Downstream Binding & Retention (Clause 3.4): You must retain all original
+  copyright notices and LICENSE/LICENSE_ZH.txt in every distributed copy, bind
+  downstream recipients to the same terms, and not use bilibili indextts2 or
+  derivatives to improve competing commercial AI models.
+- Prohibited High-Risk Deployment (Clause 4.2): Do not deploy directly or
+  indirectly in medical diagnosis, autonomous driving, military, critical
+  infrastructure control, large-scale biometric surveillance, or automated
+  credit/employment decision-making.
+
+
+4. Free-Sharing & Non-Affiliation Notice
+----------------------------------------
+- This package is strictly shared free of charge for personal study, research,
+  and lawful creative exchange. Commercial resale is strictly prohibited.
+- This project has no official affiliation with, sponsorship from, or endorsement
+  by any upstream authors (including RVC-Boss, 花儿不哭 / 白菜工厂1145号员工,
+  Bilibili IndexTeam, AliceNavigator, or ModelScope FunASR). If any upstream
+  right-holder objects to full-archive redistribution, contact the maintainer
+  for prompt removal of the archive while keeping only source orchestration code.
+
+
+5. Project Co-Authoring & Development Credits
+---------------------------------------------
+* Concept, Workflow Requirements & Real-Hardware Acceptance: Repository Author
+  (workflow design, edge-case bug hunting, and RTX 5070 Ti real training checks)
+* Full-Stack Code Implementation, Testing & Release Packaging:
+  Antigravity (Google Gemini) and Codex (OpenAI)
+  - Collaboratively implemented the WebUI, backend orchestration, 149 unit
+    tests, dual-engine offline stress tests, and privacy-sanitized packaging.
+
+
+6. Responsible Voice Cloning & Compliance Notice
+------------------------------------------------
+* Use this software only with voices you own, have explicit permission to train
+  or clone, or for lawful fan creations, personal learning, and research.
+* Do NOT use synthesized voices for impersonation, fraud, defamation, or any
+  unlawful purpose.
+* Users bear sole legal responsibility for all source audio files, trained
+  model weights, and published outputs generated with this software.
